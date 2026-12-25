@@ -37,6 +37,20 @@ jobs:
           yes | "$SDKMGR" --licenses > /dev/null || true
           "$SDKMGR" "platforms;android-37.0" "build-tools;37.0.0"
 
+      - name: Fetch prebuilt player AARs
+        run: |
+          mkdir -p app/libs
+          for name in hiddenapibypass lib-common-release lib-container-release lib-database-release \
+            lib-datasource-okhttp-release lib-datasource-release lib-datasource-rtmp-release \
+            lib-decoder-ffmpeg-release lib-decoder-mpegh-release lib-decoder-release lib-effect-release \
+            lib-exoplayer-dash-release lib-exoplayer-hls-release lib-exoplayer-release \
+            lib-exoplayer-rtsp-release lib-exoplayer-smoothstreaming-release lib-extractor-release \
+            lib-mpvplayer-release lib-session-release lib-ui-danmaku-release lib-ui-release; do
+            curl -fsSL --retry 5 --retry-all-errors -o "app/libs/$name.aar" \
+              "https://raw.githubusercontent.com/ctowl2018/NewTV2/main/app/libs/$name.aar"
+          done
+          ls -la app/libs
+
       - name: Create signing key and local.properties
         run: |
           keytool -genkeypair -v \
