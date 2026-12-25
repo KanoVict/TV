@@ -24,6 +24,7 @@ import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.databinding.ActivityVodBinding;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.model.SiteViewModel;
+import com.fongmi.android.tv.setting.CategorySetting;
 import com.fongmi.android.tv.ui.adapter.CategoryPagerAdapter;
 import com.fongmi.android.tv.ui.adapter.TypeAdapter;
 import com.fongmi.android.tv.ui.base.BaseActivity;
@@ -115,7 +116,7 @@ public class VodActivity extends BaseActivity implements TypeAdapter.OnClickList
     }
 
     private void setTypes() {
-        mAdapter.addAll(getResult().getTypes());
+        mAdapter.addAll(CategorySetting.filter(getKey(), getResult().getTypes()));
     }
 
     private void setPager() {
