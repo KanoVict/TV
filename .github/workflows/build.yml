@@ -35,7 +35,7 @@ jobs:
           [ -n "$SDKMGR" ] || SDKMGR="$(command -v sdkmanager)"
           echo "sdkmanager: $SDKMGR"
           yes | "$SDKMGR" --licenses > /dev/null || true
-          "$SDKMGR" "platforms;android-37" "build-tools;37.0.0"
+          "$SDKMGR" "platforms;android-37.0" "build-tools;37.0.0"
 
       - name: Create signing key and local.properties
         run: |
