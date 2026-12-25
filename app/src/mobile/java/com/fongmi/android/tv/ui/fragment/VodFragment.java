@@ -31,6 +31,7 @@ import com.fongmi.android.tv.impl.ConfigListener;
 import com.fongmi.android.tv.impl.FilterListener;
 import com.fongmi.android.tv.impl.SiteListener;
 import com.fongmi.android.tv.model.SiteViewModel;
+import com.fongmi.android.tv.setting.CategorySetting;
 import com.fongmi.android.tv.ui.activity.HistoryActivity;
 import com.fongmi.android.tv.ui.activity.KeepActivity;
 import com.fongmi.android.tv.ui.activity.SearchActivity;
@@ -219,7 +220,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
 
     private void setCategories(Result result) {
         clearPages();
-        mAdapter.setItems(mResult = result);
+        mAdapter.setItems(mResult = result, CategorySetting.filter(getHome().getKey(), result.getTypes()));
         setPager();
         setFabVisible(0);
     }
