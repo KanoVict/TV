@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.BuildConfig;
@@ -17,6 +18,7 @@ import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.config.WallConfig;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Live;
+import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.databinding.FragmentSettingBinding;
 import com.fongmi.android.tv.db.BackupManager;
@@ -26,10 +28,12 @@ import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.impl.ConfigListener;
 import com.fongmi.android.tv.impl.LiveListener;
 import com.fongmi.android.tv.impl.SiteListener;
+import com.fongmi.android.tv.model.SiteViewModel;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.activity.HomeActivity;
 import com.fongmi.android.tv.ui.base.BaseFragment;
+import com.fongmi.android.tv.ui.dialog.CategorySettingDialog;
 import com.fongmi.android.tv.ui.dialog.ConfigDialog;
 import com.fongmi.android.tv.ui.dialog.DeviceConnectDialog;
 import com.fongmi.android.tv.ui.dialog.HistoryDialog;
@@ -55,6 +59,8 @@ import java.util.List;
 public class SettingFragment extends BaseFragment implements ConfigListener, SiteListener, LiveListener, ThemeDialog.Listener {
 
     private FragmentSettingBinding mBinding;
+    private SiteViewModel mViewModel;
+    private boolean pending;
     private String[] size;
 
     public static SettingFragment newInstance() {
@@ -126,6 +132,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
         mBinding.module.setOnClickListener(this::onModule);
         mBinding.restore.setOnClickListener(this::onRestore);
         mBinding.version.setOnClickListener(this::onVersion);
+        mBinding.category.setOnClickListener(this::onCategory);
         mBinding.vod.setOnLongClickListener(this::onVodEdit);
         mBinding.vodHome.setOnClickListener(this::onVodHome);
         mBinding.live.setOnLongClickListener(this::onLiveEdit);
@@ -139,12 +146,39 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
         mBinding.wallRefresh.setOnClickListener(this::setWallRefresh);
         mBinding.wallRefresh.setOnLongClickListener(this::onWallHistory);
         mBinding.settingToolbar.setOnMenuItemClickListener(this::onMenuItemClick);
+        mViewModel = new ViewModelProvider(this).get(SiteViewModel.class);
+        mViewModel.getResult().observe(getViewLifecycleOwner(), this::onCategoryResult);
     }
 
     private boolean onMenuItemClick(MenuItem item) {
         if (item.getItemId() != R.id.deviceConnect) return false;
         DeviceConnectDialog.show(requireActivity());
         return true;
+    }
+
+    private void onCategory(View view) {
+        if (pending) return;
+        Site site = VodConfig.get().getHome();
+        if (site.isEmpty()) {
+            Notify.show(R.string.category_empty);
+            return;
+        }
+        pending = true;
+        Notify.progress(requireActivity());
+        mViewModel.homeContent();
+    }
+
+    private void onCategoryResult(Result result) {
+        if (!pending) return;
+        pending = false;
+        Notify.dismiss();
+        if (result == null) return;
+        if (result.getTypes().isEmpty()) {
+            if (result.getMsg().isEmpty()) Notify.show(R.string.category_empty);
+            return;
+        }
+        Site site = VodConfig.get().getHome();
+        CategorySettingDialog.show(requireActivity(), site.getKey(), site.getName(), result.getTypes());
     }
 
     @Override
