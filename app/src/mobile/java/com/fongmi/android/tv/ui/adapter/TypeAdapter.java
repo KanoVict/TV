@@ -38,8 +38,12 @@ public class TypeAdapter extends RecyclerView.Adapter<TypeAdapter.ViewHolder> {
     }
 
     public void setItems(Result result) {
+        setItems(result, result.getTypes());
+    }
+
+    public void setItems(Result result, List<Class> types) {
         mItems.clear();
-        mItems.addAll(result.getTypes());
+        mItems.addAll(types);
         if (!result.getList().isEmpty()) mItems.add(0, home());
         selectItem(0);
         notifyDataSetChanged();
